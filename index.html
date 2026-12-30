@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#17152b">
 <title>My Savings Tracker</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#211b3c">
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f5f3fb;color:#25213a}
@@ -134,6 +137,15 @@ document.getElementById("notify").onclick=async()=>{
  document.getElementById("status").textContent=p==="granted"?"Notifications enabled. You'll get a notification when you tick a saved day.":"Notification permission was not granted.";
 };
 render();
+</script>
+ <script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .then(() => console.log("App ready for offline use"))
+      .catch(err => console.log(err));
+  });
+}
 </script>
 </body>
 </html>

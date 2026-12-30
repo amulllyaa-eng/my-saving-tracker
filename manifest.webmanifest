@@ -1,0 +1,19 @@
+{
+  "name": "My Savings Tracker",
+  "short_name": "My Savings",
+  "description": "My personal daily savings tracker",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f5f3fb",
+  "theme_color": "#211b3c",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

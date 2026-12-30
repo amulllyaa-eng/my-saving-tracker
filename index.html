@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#17152b">
+<title>My Savings Tracker</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f5f3fb;color:#25213a}
+header{background:#211b3c;color:white;padding:25px 18px;border-radius:0 0 25px 25px}
+header h1{margin:0 0 8px;font-size:25px}
+header p{margin:0;color:#d8d1ef}
+main{max-width:850px;margin:auto;padding:18px}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.card{background:white;padding:18px;border-radius:16px;box-shadow:0 3px 12px #211b3c0c}
+.card small{color:#777}
+.amount{font-size:25px;font-weight:bold;margin-top:8px;color:#51418a}
+section{margin-top:20px}
+h2{font-size:19px}
+button,select{border:0;border-radius:10px;padding:11px 14px;font-weight:bold;cursor:pointer}
+button{background:#6753a6;color:white}
+button.secondary{background:#eee9fa;color:#493b78}
+button:disabled{opacity:.5;cursor:default}
+.monthbar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.monthbar select{background:white;border:1px solid #ddd}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:12px}
+.dayname{text-align:center;font-size:12px;color:#777;padding:5px 0}
+.day{min-height:66px;background:white;border:1px solid #eee;border-radius:10px;padding:7px 2px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.day strong{font-size:14px}
+.day small{font-size:10px;color:#777}
+.day.saved{background:#e5f7ed;border-color:#8bd5a8;color:#176b3a}
+.day.saved small{color:#176b3a}
+.day.empty{background:transparent;border:0}
+.progress{height:12px;background:#e6e1f0;border-radius:20px;overflow:hidden;margin:10px 0}
+.progress div{height:100%;background:#7a65b8;width:0}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.history{font-size:13px;color:#555;line-height:1.8}
+.note{font-size:12px;color:#777;line-height:1.5}
+footer{text-align:center;color:#888;font-size:12px;padding:25px}
+@media(max-width:430px){.day{min-height:55px}.day small{font-size:9px}.cards{gap:8px}.card{padding:13px}.amount{font-size:21px}}
+</style>
+</head>
+<body>
+<header>
+<h1>My Savings Tracker ✨</h1>
+<p>Your little steps make a big difference.</p>
+</header>
+<main>
+<div class="cards">
+ <div class="card"><small>Virtual account balance</small><div class="amount" id="balance">₹0</div></div>
+ <div class="card"><small>2027 challenge saved</small><div class="amount" id="saved">₹0</div></div>
+ <div class="card"><small>Yearly challenge target</small><div class="amount">₹66,795</div></div>
+ <div class="card"><small>Days completed</small><div class="amount" id="days">0 / 365</div></div>
+</div>
+
+<section class="card">
+<h2>Daily savings challenge – 2027</h2>
+<p class="note">Save ₹1 on January 1, ₹2 on January 2, and keep increasing by ₹1 each day. Tick a date after you have saved that amount in your real account.</p>
+<div class="progress"><div id="progress"></div></div>
+<p class="note" id="progressText">0% completed</p>
+<div class="monthbar">
+<button class="secondary" id="prev">‹</button>
+<strong id="monthTitle"></strong>
+<button class="secondary" id="next">›</button>
+</div>
+<div class="calendar" id="calendar"></div>
+<p class="note">Tap a date to mark it saved or undo the tick. The amount for each date is shown below the date.</p>
+</section>
+
+<section class="card">
+<h2>Virtual bank</h2>
+<p class="note">This is a practice tracker only. It does not connect to or move money from your real bank account.</p>
+<div class="actions">
+<button id="credit">Add this month's ₹6,000 credit</button>
+<button class="secondary" id="notify">Enable notifications</button>
+</div>
+<p class="note" id="status"></p>
+</section>
+
+<section class="card">
+<h2>Recent savings</h2>
+<div class="history" id="history">No savings marked yet.</div>
+</section>
+</main>
+<footer>Your savings journey · 2027</footer>
+
+<script>
+const KEY="mySavingsTracker2027";
+let data=JSON.parse(localStorage.getItem(KEY)||"null");
+if(!data)data={ticks:{},balance:0,credits:[],history:[]};
+let month=0;
+const months=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const money=n=>"₹"+Number(n).toLocaleString("en-IN");
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function dayAmount(date){return Math.floor((Date.UTC(2027, date.getMonth(), date.getDate())-Date.UTC(2027,0,1))/86400000)+1}
+function render(){
+ const keys=Object.keys(data.ticks).filter(k=>data.ticks[k]);
+ const total=keys.reduce((s,k)=>s+Number(data.ticks[k]),0);
+ document.getElementById("balance").textContent=money(data.balance);
+ document.getElementById("saved").textContent=money(total);
+ document.getElementById("days").textContent=keys.length+" / 365";
+ document.getElementById("progress").style.width=(total/66795*100)+"%";
+ document.getElementById("progressText").textContent=(total/66795*100).toFixed(1)+"% of your yearly target";
+ document.getElementById("monthTitle").textContent=months[month]+" 2027";
+ const cal=document.getElementById("calendar");cal.innerHTML="";
+ ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].forEach(x=>{let e=document.createElement("div");e.className="dayname";e.textContent=x;cal.appendChild(e)});
+ const first=new Date(2027,month,1).getDay(),count=new Date(2027,month+1,0).getDate();
+ for(let i=0;i<first;i++){let e=document.createElement("div");e.className="day empty";cal.appendChild(e)}
+ for(let d=1;d<=count;d++){
+  const date=new Date(2027,month,d),n=dayAmount(date),key="2027-"+String(month+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+  let e=document.createElement("button");e.className="day"+(data.ticks[key]?" saved":"");
+  e.innerHTML="<strong>"+d+(data.ticks[key]?" ✓":"")+"</strong><small>"+money(n)+"</small>";
+  e.title=data.ticks[key]?"Tap to undo":"Tap after saving "+money(n);
+  e.onclick=()=>toggle(key,n);cal.appendChild(e);
+ }
+ document.getElementById("history").innerHTML=data.history.length?data.history.slice(-8).reverse().map(x=>x).join("<br>"):"No savings marked yet.";
+}
+function toggle(key,n){
+ if(data.ticks[key]){delete data.ticks[key];data.history.push("↩ Unmarked "+key+" ("+money(n)+")")}
+ else{data.ticks[key]=n;data.history.push("✓ Saved "+money(n)+" on "+key);if("Notification" in window&&Notification.permission==="granted")new Notification("Savings marked!",{body:"You marked "+money(n)+" saved for "+key+"."})}
+ save();
+}
+document.getElementById("prev").onclick=()=>{month=(month+11)%12;render()};
+document.getElementById("next").onclick=()=>{month=(month+1)%12;render()};
+document.getElementById("credit").onclick=()=>{
+ const key="2027-"+String(new Date().getMonth()+1).padStart(2,"0");
+ if(data.credits.includes(key)){alert("This month's virtual credit has already been added.");return}
+ data.balance+=6000;data.credits.push(key);data.history.push("+ ₹6,000 virtual credit");save();
+};
+document.getElementById("notify").onclick=async()=>{
+ if(!("Notification" in window)){document.getElementById("status").textContent="Notifications are not supported in this browser.";return}
+ const p=await Notification.requestPermission();
+ document.getElementById("status").textContent=p==="granted"?"Notifications enabled. You'll get a notification when you tick a saved day.":"Notification permission was not granted.";
+};
+render();
+</script>
+</body>
+</html>
